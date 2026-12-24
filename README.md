@@ -2,6 +2,25 @@
 
 整理自 X 和相关来源的物理类、电路类、光学教学仿真资源，适合用于低代码平台搭建仿真教学平台（外部软件先仿真，再填充进平台）。
 
+## 本地实验 · 一阶 RC 电路的阶跃响应
+
+[示例脚本](examples/rc_step.py) 只需要 Python 3.8 以上版本的标准库。以下命令在仓库根目录运行。第一条生成参考曲线，第二条检查公式、单位换算和文件保护。
+
+```bash
+python examples/rc_step.py --out rc-model.csv
+python -m unittest discover -s examples
+```
+
+默认电阻 10 kΩ、电容 10 μF、初始电压 0 V。施加理想 5 V 阶跃后，时间常数 τ = RC = 0.1 s，电容电压为 V(t) = 5(1 − exp(−t/τ))。在 0.1 s、0.2 s、0.4 s 处应分别读到约 3.16 V、4.32 V、4.91 V。试着把电阻减半，观察达到 3.16 V 的时间如何变化。
+
+```bash
+python examples/rc_step.py --resistance-ohm 5000 --capacitance-uf 10 --step-v 5 --intervals 100 --out rc-fast.csv
+```
+
+- CSV 表头固定为 `time_s,voltage_V`，单位为秒和伏特。每条曲线覆盖 0 到 5τ，包含两端，默认 101 个点。省略 `--out` 可直接查看输出。已有文件会保留。
+- 从 [实验报告模板](https://github.com/yniantongtian-oss/engineering-latex-templates/tree/main/templates/lab-report) 取出 `samples.csv`，用 [波形对比工具](https://github.com/yniantongtian-oss/ti-cup-resources) 将四个示例点和默认参考曲线对齐，检查各点电压差。若采样点超出曲线时间范围，请检查秒和毫秒的换算。
+- 参考曲线忽略信号源内阻、电容漏电和仪器负载。仿真数据和模板里的虚构点都不能作为实测结果，实际报告应单独存档原始波形和测试条件。
+
 ## 详细资源分类文件（推荐优先查看）
 
 - [university-physics.md](university-physics.md) — 大学级物理仿真（Illini PhysicsSims、PhysicsHub、PhET、OpenStax 等）
